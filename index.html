@@ -1,0 +1,2472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>图图家的小饭桌 · 个人菜单</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --pink-50:#FFF0F3;
+  --pink-100:#FFE0E8;
+  --pink-200:#FFC8D5;
+  --pink-300:#FFA5BC;
+  --pink-400:#FF8AA0;
+  --pink-500:#F46B8A;
+  --pink-600:#E04F73;
+  --cream:#FFF6E8;
+  --cream-2:#FBEED9;
+  --yellow:#FFD66E;
+  --yellow-2:#FFE49A;
+  --green:#A8D87E;
+  --green-2:#7BC65E;
+  --blue:#8EC5FC;
+  --blue-2:#5EA8F0;
+  --brown:#5A3D2E;
+  --brown-light:#8B6B5A;
+  --brown-soft:#B5998A;
+  --shadow-soft:0 4px 16px rgba(255,138,160,0.15);
+  --shadow-card:0 2px 10px rgba(0,0,0,0.05);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  color:var(--brown);
+  line-height:1.5;
+  overflow-x:hidden;
+}
+body{
+  background:linear-gradient(180deg,#FFB5C5 0%,#FFD0DA 18%,#FFE9EE 38%,#FFF6E8 70%,#FFFAF0 100%);
+  min-height:100vh;
+}
+/* ========== App container ========== */
+.app{
+  max-width:480px;
+  margin:0 auto;
+  position:relative;
+  min-height:100vh;
+  padding-bottom:90px; /* room for bottom nav */
+}
+
+/* ========== Header ========== */
+.header{
+  background:linear-gradient(180deg,#FF8AA0 0%,#FFA5BC 60%,#FFB5C5 100%);
+  border-radius:0 0 36px 36px;
+  padding:48px 24px 36px;
+  position:relative;
+  color:#fff;
+  box-shadow:0 6px 20px rgba(255,138,160,0.25);
+}
+.header-top{
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+  position:relative;
+  z-index:1;
+}
+.avatar{
+  width:60px;height:60px;
+  border-radius:50%;
+  background:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:36px;
+  flex-shrink:0;
+  box-shadow:0 4px 12px rgba(0,0,0,0.1);
+  border:3px solid #fff;
+}
+.header-title{flex:1;min-width:0;}
+.header-title h1{
+  font-size:26px;font-weight:800;color:#fff;
+  text-shadow:0 2px 6px rgba(0,0,0,0.08);
+  letter-spacing:1px;
+}
+.header-title p{
+  font-size:14px;color:rgba(255,255,255,0.92);
+  margin-top:4px;
+  font-weight:500;
+}
+.rice-bowl{
+  position:absolute;
+  top:18px;right:22px;
+  width:54px;height:54px;
+  background:#fff;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:32px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+  border:3px solid #fff;
+}
+
+/* ========== Status bar ========== */
+.status-bar{
+  background:#fff;
+  border-radius:22px;
+  margin:-18px 20px 0;
+  padding:14px 18px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:var(--shadow-soft);
+  position:relative;z-index:2;
+}
+.status-avatar{
+  width:36px;height:36px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#FFE49A,#FFD66E);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+  flex-shrink:0;
+  border:2px solid #fff;
+  box-shadow:0 2px 6px rgba(255,214,110,0.4);
+}
+.status-text{
+  font-size:14px;color:var(--brown);
+  font-weight:600;flex:1;
+}
+.status-text .hl{color:var(--pink-500);font-weight:800;}
+
+/* ========== Section title ========== */
+.section-title{
+  padding:24px 24px 12px;
+  font-size:17px;font-weight:800;color:var(--brown);
+  display:flex;align-items:center;gap:8px;
+}
+.section-title .badge{
+  background:var(--pink-100);
+  color:var(--pink-500);
+  border-radius:10px;
+  padding:2px 8px;
+  font-size:11px;font-weight:700;
+}
+
+/* ========== Cards ========== */
+.card{
+  background:var(--cream);
+  border-radius:22px;
+  margin:0 20px 16px;
+  padding:18px;
+  box-shadow:var(--shadow-card);
+  position:relative;
+  border:1px solid rgba(255,255,255,0.6);
+}
+.card-pink{
+  background:linear-gradient(135deg,#FFE0E8,#FFC8D5);
+  color:var(--brown);
+}
+
+/* Meal card */
+.meal-card{
+  background:var(--cream);
+  border-radius:22px;
+  margin:0 20px 16px;
+  padding:18px;
+  box-shadow:var(--shadow-card);
+  position:relative;
+  border:1px solid rgba(255,255,255,0.6);
+}
+.meal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:12px;
+}
+.meal-left{display:flex;align-items:center;gap:10px;}
+.meal-emoji{font-size:24px;}
+.meal-name{font-size:16px;font-weight:800;color:var(--brown);}
+.meal-tag{
+  background:var(--pink-100);
+  color:var(--pink-500);
+  border-radius:8px;
+  padding:2px 8px;
+  font-size:11px;font-weight:700;
+  margin-left:4px;
+}
+.meal-progress{
+  font-size:12px;font-weight:700;color:var(--brown-light);
+  background:rgba(255,255,255,0.6);
+  padding:4px 10px;
+  border-radius:12px;
+}
+.meal-progress.done{background:var(--green);color:#fff;}
+.meal-list{
+  list-style:none;
+  margin-bottom:12px;
+}
+.meal-item{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 0;
+  border-bottom:1px dashed rgba(0,0,0,0.06);
+}
+.meal-item:last-child{border-bottom:none;}
+.meal-item-emoji{font-size:22px;}
+.meal-item-info{flex:1;min-width:0;}
+.meal-item-name{font-size:14px;font-weight:700;color:var(--brown);}
+.meal-item-sub{font-size:11px;color:var(--brown-soft);margin-top:2px;}
+.meal-item-kcal{
+  font-size:13px;font-weight:800;color:var(--pink-500);
+  flex-shrink:0;
+}
+.meal-item-del{
+  background:rgba(0,0,0,0.05);
+  border:none;
+  width:24px;height:24px;
+  border-radius:50%;
+  cursor:pointer;
+  color:var(--brown-soft);
+  font-size:14px;
+  margin-left:6px;
+  flex-shrink:0;
+}
+.meal-empty{
+  text-align:center;
+  padding:14px 0 4px;
+  color:var(--brown-soft);
+  font-size:13px;
+}
+.meal-actions{
+  display:flex;align-items:center;gap:8px;
+  margin-top:4px;
+}
+.btn-pill{
+  border:none;
+  background:var(--pink-400);
+  color:#fff;
+  border-radius:20px;
+  padding:8px 16px;
+  font-size:13px;font-weight:700;
+  cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+  box-shadow:0 4px 10px rgba(255,138,160,0.3);
+  transition:transform .15s;
+}
+.btn-pill:active{transform:scale(0.95);}
+.btn-pill.ghost{
+  background:rgba(255,255,255,0.7);
+  color:var(--brown);
+  box-shadow:none;
+}
+.btn-pill.small{padding:6px 12px;font-size:12px;}
+.btn-circle{
+  width:42px;height:42px;
+  border-radius:50%;
+  background:var(--pink-400);
+  color:#fff;
+  border:none;
+  font-size:22px;font-weight:700;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 10px rgba(255,138,160,0.35);
+}
+.btn-circle:active{transform:scale(0.92);}
+.btn-circle.yellow{background:var(--yellow);color:var(--brown);}
+.btn-circle.green{background:var(--green-2);color:#fff;}
+
+/* ========== Progress bar ========== */
+.progress{
+  height:10px;
+  background:rgba(0,0,0,0.06);
+  border-radius:10px;
+  overflow:hidden;
+  position:relative;
+}
+.progress-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--pink-300),var(--pink-500));
+  border-radius:10px;
+  transition:width .4s;
+  position:relative;
+}
+.progress-fill.over{background:linear-gradient(90deg,#FFB347,#FF6B6B);}
+.progress-fill.ok{background:linear-gradient(90deg,#A8D87E,#7BC65E);}
+.progress-row{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;font-weight:700;color:var(--brown-light);
+  margin-bottom:6px;
+}
+
+/* Macro bar */
+.macro-row{
+  display:flex;align-items:center;gap:10px;
+  margin:8px 0;
+}
+.macro-emoji{font-size:18px;width:24px;text-align:center;}
+.macro-info{flex:1;min-width:0;}
+.macro-label{font-size:12px;font-weight:700;color:var(--brown);display:flex;justify-content:space-between;}
+.macro-bar{
+  height:6px;background:rgba(0,0,0,0.05);
+  border-radius:6px;overflow:hidden;margin-top:4px;
+}
+.macro-fill{height:100%;border-radius:6px;transition:width .4s;}
+.macro-fill.p{background:linear-gradient(90deg,#FFB347,#FF8C42);}
+.macro-fill.c{background:linear-gradient(90deg,#8EC5FC,#5EA8F0);}
+.macro-fill.f{background:linear-gradient(90deg,#A8D87E,#7BC65E);}
+
+/* ========== Empty state ========== */
+.empty{
+  text-align:center;
+  padding:40px 20px;
+  color:var(--brown-light);
+}
+.empty .emoji{font-size:56px;margin-bottom:10px;}
+.empty .hint{font-size:14px;margin-top:8px;color:var(--brown-soft);}
+
+/* ========== Tabs (within view) ========== */
+.subtabs{
+  display:flex;gap:8px;
+  padding:0 20px 4px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.subtabs::-webkit-scrollbar{display:none;}
+.subtab{
+  background:#fff;
+  border:none;
+  border-radius:18px;
+  padding:8px 16px;
+  font-size:13px;font-weight:700;
+  color:var(--brown-light);
+  white-space:nowrap;
+  cursor:pointer;
+  box-shadow:0 2px 6px rgba(0,0,0,0.04);
+}
+.subtab.active{
+  background:var(--pink-400);
+  color:#fff;
+  box-shadow:0 4px 10px rgba(255,138,160,0.3);
+}
+
+/* ========== Food list (in add modal) ========== */
+.search-bar{
+  background:#fff;
+  border-radius:16px;
+  padding:10px 14px;
+  margin:0 20px 12px;
+  display:flex;align-items:center;gap:8px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.04);
+}
+.search-bar input{
+  flex:1;
+  border:none;outline:none;
+  background:transparent;
+  font-size:14px;
+  color:var(--brown);
+}
+.search-bar input::placeholder{color:var(--brown-soft);}
+
+.food-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  padding:0 20px;
+}
+.food-tile{
+  background:#fff;
+  border-radius:18px;
+  padding:14px 12px;
+  text-align:center;
+  cursor:pointer;
+  box-shadow:0 2px 8px rgba(0,0,0,0.04);
+  border:2px solid transparent;
+  transition:all .15s;
+}
+.food-tile:active{transform:scale(0.97);border-color:var(--pink-300);}
+.food-tile-emoji{font-size:36px;margin-bottom:6px;}
+.food-tile-name{font-size:13px;font-weight:700;color:var(--brown);}
+.food-tile-kcal{font-size:11px;color:var(--brown-soft);margin-top:2px;}
+
+/* ========== Modal ========== */
+.modal-bg{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.4);
+  z-index:100;
+  display:none;
+  align-items:flex-end;
+  justify-content:center;
+  animation:fadeIn .2s;
+}
+.modal-bg.open{display:flex;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal{
+  background:#fff;
+  width:100%;max-width:480px;
+  border-radius:24px 24px 0 0;
+  padding:20px;
+  max-height:80vh;
+  overflow-y:auto;
+  animation:slideUp .3s;
+  position:relative;
+}
+.modal-handle{
+  width:40px;height:4px;
+  background:rgba(0,0,0,0.1);
+  border-radius:4px;
+  margin:0 auto 16px;
+}
+.modal-title{
+  font-size:18px;font-weight:800;
+  text-align:center;
+  margin-bottom:16px;
+  color:var(--brown);
+}
+.modal-close{
+  position:absolute;
+  top:14px;right:14px;
+  background:rgba(0,0,0,0.05);
+  border:none;
+  width:32px;height:32px;
+  border-radius:50%;
+  cursor:pointer;
+  font-size:16px;
+  color:var(--brown);
+}
+.field{
+  margin-bottom:14px;
+}
+.field label{
+  display:block;
+  font-size:12px;font-weight:700;
+  color:var(--brown-light);
+  margin-bottom:6px;
+}
+.field input,
+.field select{
+  width:100%;
+  border:1.5px solid #F0E0D6;
+  background:#FFF9F2;
+  border-radius:12px;
+  padding:10px 12px;
+  font-size:15px;
+  color:var(--brown);
+  outline:none;
+  transition:border-color .2s;
+}
+.field input:focus,
+.field select:focus{border-color:var(--pink-400);}
+
+.radio-group{
+  display:flex;gap:8px;flex-wrap:wrap;
+}
+.radio-pill{
+  flex:1;
+  text-align:center;
+  padding:10px;
+  border-radius:12px;
+  background:#FFF9F2;
+  border:1.5px solid #F0E0D6;
+  font-size:13px;font-weight:700;
+  color:var(--brown-light);
+  cursor:pointer;
+  transition:all .15s;
+  min-width:60px;
+}
+.radio-pill.selected{
+  background:var(--pink-100);
+  border-color:var(--pink-400);
+  color:var(--pink-500);
+}
+
+.modal-actions{
+  display:flex;gap:10px;
+  margin-top:20px;
+}
+.modal-actions button{flex:1;}
+
+/* ========== Stat grid ========== */
+.stat-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:12px;
+}
+.stat{
+  background:rgba(255,255,255,0.6);
+  border-radius:14px;
+  padding:12px;
+  text-align:center;
+}
+.stat .v{font-size:20px;font-weight:800;color:var(--brown);}
+.stat .l{font-size:11px;color:var(--brown-soft);margin-top:2px;}
+
+/* ========== Big stat (dashboard) ========== */
+.hero{
+  text-align:center;
+  padding:24px 20px;
+  background:linear-gradient(135deg,#FFE0E8,#FFD0DA);
+  border-radius:22px;
+  margin:0 20px 16px;
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;
+  top:-30px;right:-30px;
+  width:120px;height:120px;
+  background:rgba(255,255,255,0.3);
+  border-radius:50%;
+}
+.hero::after{
+  content:'';position:absolute;
+  bottom:-40px;left:-20px;
+  width:100px;height:100px;
+  background:rgba(255,255,255,0.2);
+  border-radius:50%;
+}
+.hero-label{font-size:13px;font-weight:700;color:var(--brown-light);position:relative;z-index:1;}
+.hero-value{font-size:40px;font-weight:900;color:var(--brown);margin:4px 0;position:relative;z-index:1;}
+.hero-unit{font-size:14px;color:var(--brown-light);font-weight:600;}
+.hero-sub{font-size:12px;color:var(--brown-light);margin-top:4px;position:relative;z-index:1;}
+.hero-emoji{position:absolute;top:18px;right:18px;font-size:36px;z-index:1;}
+
+/* ========== Profile card ========== */
+.profile-summary{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:0 20px 12px;
+}
+.ps-item{
+  background:#fff;
+  border-radius:14px;
+  padding:10px 12px;
+  text-align:center;
+}
+.ps-item .v{font-size:18px;font-weight:800;color:var(--brown);}
+.ps-item .l{font-size:11px;color:var(--brown-soft);margin-top:2px;}
+
+.profile-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 0;
+  border-bottom:1px dashed rgba(0,0,0,0.06);
+  font-size:14px;
+}
+.profile-row:last-child{border-bottom:none;}
+.profile-row .k{color:var(--brown-light);}
+.profile-row .v{font-weight:700;color:var(--brown);}
+
+/* ========== Action list ========== */
+.action-list{
+  margin:0 20px;
+  background:#fff;
+  border-radius:18px;
+  padding:4px 16px;
+  box-shadow:var(--shadow-card);
+}
+.action-item{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 0;
+  border-bottom:1px solid rgba(0,0,0,0.05);
+  cursor:pointer;
+  font-size:14px;font-weight:600;
+  color:var(--brown);
+}
+.action-item:last-child{border-bottom:none;}
+.action-item .ai-emoji{font-size:20px;width:28px;text-align:center;}
+.action-item .ai-arrow{margin-left:auto;color:var(--brown-soft);}
+
+/* ========== Chart card ========== */
+.chart-card{
+  background:#fff;
+  border-radius:22px;
+  margin:0 20px 16px;
+  padding:16px;
+  box-shadow:var(--shadow-card);
+}
+.chart-card h3{
+  font-size:15px;font-weight:800;
+  margin-bottom:12px;
+  color:var(--brown);
+}
+.chart-box{height:200px;position:relative;}
+
+/* ========== Toast ========== */
+.toast{
+  position:fixed;
+  bottom:120px;left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--brown);
+  color:#fff;
+  padding:10px 20px;
+  border-radius:20px;
+  font-size:13px;font-weight:600;
+  opacity:0;
+  pointer-events:none;
+  transition:all .3s;
+  z-index:200;
+  box-shadow:0 4px 16px rgba(0,0,0,0.2);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ========== Bottom nav ========== */
+.bottom-nav{
+  position:fixed;
+  bottom:0;left:50%;
+  transform:translateX(-50%);
+  width:100%;max-width:480px;
+  background:rgba(255,255,255,0.96);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  display:flex;
+  padding:8px 0 14px;
+  border-top:1px solid rgba(0,0,0,0.05);
+  box-shadow:0 -4px 16px rgba(0,0,0,0.04);
+  z-index:50;
+}
+.nav-item{
+  flex:1;
+  background:none;
+  border:none;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:6px 0;
+  cursor:pointer;
+  color:var(--brown-soft);
+  font-size:11px;font-weight:600;
+  transition:color .2s;
+}
+.nav-item .nav-emoji{font-size:22px;line-height:1;}
+.nav-item.active{color:var(--pink-500);}
+
+/* ========== FAB ========== */
+.fab{
+  position:fixed;
+  bottom:96px;right:24px;
+  width:56px;height:56px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--yellow),#FFB347);
+  color:#fff;
+  border:none;
+  font-size:30px;font-weight:300;
+  cursor:pointer;
+  box-shadow:0 6px 18px rgba(255,179,71,0.5);
+  z-index:60;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .2s;
+}
+.fab:active{transform:scale(0.92);}
+
+/* ========== Weight list ========== */
+.weight-list{
+  margin:0 20px;
+  background:#fff;
+  border-radius:18px;
+  padding:6px 16px;
+  box-shadow:var(--shadow-card);
+  max-height:200px;
+  overflow-y:auto;
+}
+.weight-list-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;
+  border-bottom:1px solid rgba(0,0,0,0.05);
+  font-size:14px;
+}
+.weight-list-row:last-child{border-bottom:none;}
+.weight-list-row .date{color:var(--brown-soft);font-size:12px;}
+.weight-list-row .w{font-weight:800;color:var(--brown);font-size:16px;}
+.weight-list-row .delta{font-size:12px;font-weight:700;}
+.weight-list-row .delta.down{color:var(--green-2);}
+.weight-list-row .delta.up{color:var(--pink-500);}
+
+/* ========== Plan card ========== */
+.plan-card{
+  background:linear-gradient(135deg,#FFE0E8,#FFF6E8);
+  border-radius:22px;
+  margin:0 20px 16px;
+  padding:18px;
+  position:relative;
+  overflow:hidden;
+}
+.plan-card::after{
+  content:'✨';
+  position:absolute;
+  top:14px;right:18px;
+  font-size:28px;
+}
+.plan-card h3{
+  font-size:16px;font-weight:800;
+  color:var(--brown);
+  margin-bottom:6px;
+}
+.plan-card p{
+  font-size:12px;color:var(--brown-light);
+  margin-bottom:12px;
+}
+
+/* ========== Misc ========== */
+.divider{
+  height:8px;
+}
+.muted{color:var(--brown-soft);}
+.center{text-align:center;}
+.tag{
+  display:inline-block;
+  background:var(--pink-100);
+  color:var(--pink-500);
+  font-size:11px;font-weight:700;
+  padding:2px 8px;
+  border-radius:8px;
+}
+.tag-green{background:#E0F4D2;color:#5BA53A;}
+.tag-blue{background:#DCE9FB;color:#3D7BD0;}
+.tag-yellow{background:#FFF1C2;color:#C99200;}
+
+.advice{
+  background:linear-gradient(135deg,#FFF1C2,#FFE49A);
+  border-radius:16px;
+  padding:12px 14px;
+  margin:0 20px 16px;
+  display:flex;align-items:center;gap:10px;
+  font-size:13px;
+  color:#7A5A1A;
+  font-weight:600;
+}
+.advice .a-emoji{font-size:22px;}
+
+/* amount input for grams */
+.gram-input{
+  display:flex;align-items:center;gap:10px;
+  background:#FFF9F2;
+  border:1.5px solid #F0E0D6;
+  border-radius:14px;
+  padding:8px 12px;
+  margin-top:10px;
+}
+.gram-input input{
+  flex:1;border:none;background:transparent;
+  font-size:22px;font-weight:800;color:var(--brown);
+  outline:none;
+  text-align:center;
+}
+.gram-input .unit{color:var(--brown-soft);font-weight:700;}
+.gram-row{display:flex;gap:6px;margin-top:10px;}
+.gram-pill{
+  flex:1;text-align:center;
+  background:#FFF9F2;
+  border:1.5px solid #F0E0D6;
+  padding:6px;
+  border-radius:10px;
+  font-size:12px;font-weight:700;
+  color:var(--brown-light);
+  cursor:pointer;
+}
+.gram-pill.selected{background:var(--pink-100);border-color:var(--pink-400);color:var(--pink-500);}
+
+/* duration input */
+.dur-input{
+  display:flex;align-items:center;gap:8px;
+  background:#FFF9F2;
+  border:1.5px solid #F0E0D6;
+  border-radius:14px;
+  padding:6px;
+}
+.dur-input button{
+  width:36px;height:36px;
+  border-radius:10px;
+  background:#fff;
+  border:1px solid #F0E0D6;
+  font-size:18px;font-weight:800;
+  color:var(--pink-500);
+  cursor:pointer;
+}
+.dur-input input{
+  flex:1;border:none;background:transparent;
+  text-align:center;
+  font-size:24px;font-weight:800;color:var(--brown);
+  outline:none;
+}
+.dur-input .unit{color:var(--brown-soft);font-size:12px;font-weight:700;}
+
+.preview-stat{
+  display:flex;justify-content:space-around;
+  background:linear-gradient(135deg,#FFF1C2,#FFE49A);
+  border-radius:14px;
+  padding:10px;
+  margin-top:12px;
+}
+.preview-stat div{text-align:center;}
+.preview-stat .v{font-size:18px;font-weight:800;color:var(--brown);}
+.preview-stat .l{font-size:10px;color:var(--brown-light);font-weight:700;}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ========== Header ========== -->
+  <header class="header">
+    <div class="rice-bowl" id="headerBowl">🍙</div>
+    <div class="header-top">
+      <div class="avatar" id="headerAvatar">🍙</div>
+      <div class="header-title">
+        <h1>图图家的小饭桌</h1>
+        <p id="headerSubtitle">呼噜呼噜~今天想吃点什么呀？</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== Status bar ========== -->
+  <div class="status-bar">
+    <div class="status-avatar" id="statusAvatar">👩‍🍳</div>
+    <div class="status-text" id="statusText">张小丽阿姨：欢迎来到小饭桌，先去「建档」里建个档吧~</div>
+  </div>
+
+  <!-- ========== Main content ========== -->
+  <main id="mainContent"></main>
+
+  <!-- ========== FAB ========== -->
+  <button class="fab" id="fab" title="快速添加">+</button>
+
+  <!-- ========== Bottom nav (7 modules per PRD) ========== -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-view="home">
+      <div class="nav-emoji">🏠</div>
+      <div>首页</div>
+    </button>
+    <button class="nav-item" data-view="profile">
+      <div class="nav-emoji">👤</div>
+      <div>建档</div>
+    </button>
+    <button class="nav-item" data-view="menu">
+      <div class="nav-emoji">🍱</div>
+      <div>菜单</div>
+    </button>
+    <button class="nav-item" data-view="burn">
+      <div class="nav-emoji">🏃</div>
+      <div>运动</div>
+    </button>
+    <button class="nav-item" data-view="plan">
+      <div class="nav-emoji">✨</div>
+      <div>计划</div>
+    </button>
+    <button class="nav-item" data-view="trend">
+      <div class="nav-emoji">📈</div>
+      <div>趋势</div>
+    </button>
+    <button class="nav-item" data-view="settings">
+      <div class="nav-emoji">⚙️</div>
+      <div>设置</div>
+    </button>
+  </nav>
+
+</div><!-- /.app -->
+
+<!-- ========== Modals ========== -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modal"></div>
+</div>
+
+<!-- ========== Toast ========== -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===========================================================
+   1. FOOD & ACTIVITY DATABASE
+   =========================================================== */
+const FOOD_DB = [
+  // 主食
+  {id:'rice',      name:'米饭',         emoji:'🍚',kcal:116,p:2.6, f:0.3, c:25.6,cat:'staple'},
+  {id:'noodle',    name:'面条',         emoji:'🍜',kcal:138,p:4.5, f:0.9, c:27,  cat:'staple'},
+  {id:'bread',     name:'面包',         emoji:'🍞',kcal:265,p:9,   f:3.2, c:49,  cat:'staple'},
+  {id:'oat',       name:'燕麦',         emoji:'🥣',kcal:389,p:16.9,f:6.9, c:66,  cat:'staple'},
+  {id:'sweet_pot', name:'红薯',         emoji:'🍠',kcal:86, p:1.6, f:0.1, c:20,  cat:'staple'},
+  {id:'mantou',    name:'馒头',         emoji:'🍙',kcal:223,p:7,   f:1.1, c:47,  cat:'staple'},
+  {id:'corn',      name:'玉米',         emoji:'🌽',kcal:86, p:3.2, f:1.2, c:19,  cat:'staple'},
+  // 蛋白
+  {id:'egg',       name:'鸡蛋',         emoji:'🥚',kcal:144,p:13,  f:9,   c:1,   cat:'protein'},
+  {id:'chicken',   name:'鸡胸肉',       emoji:'🍗',kcal:165,p:31,  f:3.6, c:0,   cat:'protein'},
+  {id:'beef',      name:'牛肉',         emoji:'🥩',kcal:250,p:26,  f:17,  c:0,   cat:'protein'},
+  {id:'pork',      name:'猪里脊',       emoji:'🥓',kcal:242,p:20,  f:18,  c:0,   cat:'protein'},
+  {id:'fish',      name:'鱼肉',         emoji:'🐟',kcal:130,p:22,  f:4,   c:0,   cat:'protein'},
+  {id:'shrimp',    name:'虾',           emoji:'🦐',kcal:99, p:24,  f:0.3, c:0.2, cat:'protein'},
+  {id:'tofu',      name:'豆腐',         emoji:'🟫',kcal:76, p:8,   f:4.8, c:1.9, cat:'protein'},
+  {id:'milk',      name:'牛奶',         emoji:'🥛',kcal:61, p:3.2, f:3.3, c:4.8, cat:'protein'},
+  {id:'yogurt',    name:'酸奶',         emoji:'🍦',kcal:72, p:3.5, f:3.3, c:7,   cat:'protein'},
+  // 蔬菜
+  {id:'broccoli',  name:'西兰花',       emoji:'🥦',kcal:34, p:2.8, f:0.4, c:7,   cat:'veggie'},
+  {id:'spinach',   name:'菠菜',         emoji:'🥬',kcal:23, p:2.9, f:0.4, c:3.6, cat:'veggie'},
+  {id:'tomato',    name:'西红柿',       emoji:'🍅',kcal:18, p:0.9, f:0.2, c:3.9, cat:'veggie'},
+  {id:'cucumber',  name:'黄瓜',         emoji:'🥒',kcal:16, p:0.7, f:0.1, c:3.6, cat:'veggie'},
+  {id:'carrot',    name:'胡萝卜',       emoji:'🥕',kcal:41, p:0.9, f:0.2, c:9.6, cat:'veggie'},
+  {id:'lettuce',   name:'生菜',         emoji:'🥗',kcal:15, p:1.4, f:0.2, c:2.9, cat:'veggie'},
+  {id:'potato',    name:'土豆',         emoji:'🥔',kcal:77, p:2,   f:0.1, c:17,  cat:'veggie'},
+  {id:'mushroom',  name:'蘑菇',         emoji:'🍄',kcal:22, p:3.1, f:0.3, c:3.3, cat:'veggie'},
+  // 水果
+  {id:'banana',    name:'香蕉',         emoji:'🍌',kcal:89, p:1.1, f:0.3, c:22.8,cat:'fruit'},
+  {id:'apple',     name:'苹果',         emoji:'🍎',kcal:52, p:0.3, f:0.2, c:14,  cat:'fruit'},
+  {id:'orange',    name:'橙子',         emoji:'🍊',kcal:47, p:0.9, f:0.1, c:12,  cat:'fruit'},
+  {id:'grape',     name:'葡萄',         emoji:'🍇',kcal:67, p:0.6, f:0.2, c:17,  cat:'fruit'},
+  {id:'strawberry',name:'草莓',         emoji:'🍓',kcal:32, p:0.7, f:0.3, c:7.7, cat:'fruit'},
+  // 坚果
+  {id:'peanut',    name:'花生',         emoji:'🥜',kcal:567,p:25.8,f:49.2,c:16.1,cat:'nut'},
+  {id:'almond',    name:'杏仁',         emoji:'🌰',kcal:579,p:21.2,f:49.9,c:21.6,cat:'nut'},
+  {id:'walnut',    name:'核桃',         emoji:'🌰',kcal:654,p:15.2,f:65.2,c:13.7,cat:'nut'},
+];
+
+const CAT_NAME = {staple:'主食', protein:'蛋白', veggie:'蔬菜', fruit:'水果', nut:'坚果'};
+const CAT_EMOJI = {staple:'🍚', protein:'🍗', veggie:'🥬', fruit:'🍎', nut:'🥜'};
+
+const ACTIVITY_DB = [
+  {id:'walk',     name:'步行',     emoji:'🚶',met:3.5},
+  {id:'run',      name:'慢跑',     emoji:'🏃',met:7.0},
+  {id:'cycle',    name:'骑行',     emoji:'🚴',met:6.8},
+  {id:'swim',     name:'游泳',     emoji:'🏊',met:8.0},
+  {id:'gym',      name:'力量训练', emoji:'🏋️',met:6.0},
+  {id:'yoga',     name:'瑜伽',     emoji:'🧘',met:2.5},
+  {id:'basketball',name:'篮球',   emoji:'⛹️',met:6.5},
+  {id:'football', name:'足球',     emoji:'⚽',met:7.0},
+  {id:'badminton',name:'羽毛球',   emoji:'🏸',met:5.5},
+  {id:'pingpong', name:'乒乓球',   emoji:'🏓',met:4.0},
+  {id:'dance',    name:'跳舞',     emoji:'💃',met:4.8},
+  {id:'hiking',   name:'爬山',     emoji:'⛰️',met:6.5},
+  {id:'housework',name:'家务',     emoji:'🧹',met:2.8},
+  {id:'stairs',   name:'爬楼梯',   emoji:'🪜',met:5.0},
+  {id:'jump_rope',name:'跳绳',     emoji:'🤸',met:12.3},
+];
+
+const MEAL_NAME = {breakfast:'早餐', lunch:'午餐', dinner:'晚餐', snack:'加餐'};
+const MEAL_EMOJI = {breakfast:'🌅', lunch:'☀️', dinner:'🌙', snack:'🍡'};
+
+/* ===========================================================
+   2. STORAGE
+   =========================================================== */
+const KEY_PROFILE = 'menu_v1_profile';
+const KEY_LOGS    = 'menu_v1_logs';
+
+function todayKey(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function loadProfile(){
+  try { return JSON.parse(localStorage.getItem(KEY_PROFILE)) || null; } catch(e){ return null; }
+}
+function saveProfile(p){ localStorage.setItem(KEY_PROFILE, JSON.stringify(p)); }
+
+function loadLogs(){
+  try { return JSON.parse(localStorage.getItem(KEY_LOGS)) || {}; } catch(e){ return {}; }
+}
+function saveLogs(l){ localStorage.setItem(KEY_LOGS, JSON.stringify(l)); }
+
+function getTodayLog(){
+  const logs = loadLogs();
+  const k = todayKey();
+  if(!logs[k]){
+    logs[k] = {meals:{breakfast:[],lunch:[],dinner:[],snack:[]}, exercises:[], weight:null, manualIntake:0, manualBurn:0};
+    saveLogs(logs);
+  }
+  return logs[k];
+}
+function setTodayLog(t){
+  const logs = loadLogs();
+  logs[todayKey()] = t;
+  saveLogs(logs);
+}
+
+/* ===========================================================
+   3. CALCULATION
+   =========================================================== */
+function calcBMR(gender, weight, height, age){
+  // Mifflin-St Jeor
+  const base = 10*weight + 6.25*height - 5*age;
+  return gender==='male' ? base+5 : base-161;
+}
+function calcTDEE(bmr, activity){
+  return bmr * activity;
+}
+function calcTarget(tdee, goal){
+  // bulk +400, cut -400, maintain tdee
+  if(goal==='bulk')   return Math.round(tdee + 400);
+  if(goal==='cut')    return Math.round(tdee - 400);
+  return Math.round(tdee);
+}
+function calcMacros(weight, target, goal){
+  // protein
+  const pCoef = goal==='bulk' ? 2.0 : (goal==='cut' ? 1.8 : 1.6);
+  const p = Math.round(weight * pCoef);
+  // fat 25% of target
+  const f = Math.round((target * 0.25) / 9);
+  // carbs remainder
+  const c = Math.round((target - p*4 - f*9) / 4);
+  return {p, f, c};
+}
+function fullCalc(p){
+  if(!p) return null;
+  const bmr = calcBMR(p.gender, p.weight, p.height, p.age);
+  const tdee = calcTDEE(bmr, p.activity);
+  const target = calcTarget(tdee, p.goal);
+  const macros = calcMacros(p.weight, target, p.goal);
+  return {bmr:Math.round(bmr), tdee:Math.round(tdee), target, macros};
+}
+
+function foodNutr(foodId, grams, manual){
+  if(foodId === '__manual__') return {kcal:0, p:0, f:0, c:0};
+  const f = FOOD_DB.find(x=>x.id===foodId);
+  if(!f) return {kcal:0, p:0, f:0, c:0};
+  const k = grams/100;
+  return {kcal:Math.round(f.kcal*k), p:+(f.p*k).toFixed(1), f:+(f.f*k).toFixed(1), c:+(f.c*k).toFixed(1)};
+}
+function exerciseBurn(metId, minutes, weight){
+  const a = ACTIVITY_DB.find(x=>x.id===metId);
+  if(!a) return 0;
+  return Math.round(a.met * weight * (minutes/60));
+}
+
+function daySummary(log, calc){
+  let intakeKcal = log.manualIntake || 0, intakeP=0, intakeF=0, intakeC=0;
+  ['breakfast','lunch','dinner','snack'].forEach(m=>{
+    (log.meals[m]||[]).forEach(item=>{
+      if(item.foodId === '__manual__'){
+        intakeKcal += (item.kcal||0);
+        intakeP += (item.p||0); intakeF += (item.f||0); intakeC += (item.c||0);
+      } else {
+        const n = foodNutr(item.foodId, item.grams);
+        intakeKcal += n.kcal;
+        intakeP += n.p; intakeF += n.f; intakeC += n.c;
+      }
+    });
+  });
+  intakeP = +intakeP.toFixed(1); intakeF = +intakeF.toFixed(1); intakeC = +intakeC.toFixed(1);
+
+  let burnExtra = 0;
+  (log.exercises||[]).forEach(e=>{
+    burnExtra += exerciseBurn(e.metId, e.minutes, calc ? (calc.weight||70) : 70);
+  });
+  burnExtra += (log.manualBurn||0);
+
+  return {
+    intakeKcal, intakeP, intakeF, intakeC,
+    burnExtra,
+    net: (calc?calc.target:2000) - intakeKcal + burnExtra,
+    pct: calc ? Math.min(100, Math.round(intakeKcal/calc.target*100)) : 0
+  };
+}
+
+function renderMealItemHTML(item){
+  if(item.foodId === '__manual__'){
+    return `<div class="meal-item-emoji">🍱</div>
+      <div class="meal-item-info">
+        <div class="meal-item-name">${item.name || '外食'}</div>
+        <div class="meal-item-sub">手动 · ${item.kcal||0} kcal${item.p?` · P${item.p}g`:''}</div>
+      </div>
+      <div class="meal-item-kcal">${item.kcal||0}</div>`;
+  }
+  const f = FOOD_DB.find(x=>x.id===item.foodId);
+  if(!f) return '';
+  const n = foodNutr(item.foodId, item.grams);
+  return `<div class="meal-item-emoji">${f.emoji}</div>
+    <div class="meal-item-info">
+      <div class="meal-item-name">${f.name}</div>
+      <div class="meal-item-sub">${item.grams}g · 蛋白 ${n.p}g · 脂肪 ${n.f}g · 碳水 ${n.c}g</div>
+    </div>
+    <div class="meal-item-kcal">${n.kcal} kcal</div>`;
+}
+
+/* ===========================================================
+   4. APP STATE
+   =========================================================== */
+let state = {
+  view: 'home',
+  currentMeal: 'breakfast',
+  foodCat: 'all',
+  profile: loadProfile(),
+  todayLog: getTodayLog(),
+  calc: null,
+  todayCalc: null,
+  chart: null,
+};
+
+state.calc = fullCalc(state.profile);
+state.todayCalc = daySummary(state.todayLog, state.profile ? fullCalc(state.profile) : null);
+
+/* ===========================================================
+   5. RENDER HELPERS
+   =========================================================== */
+function $(sel){ return document.querySelector(sel); }
+function $el(tag, opts={}, ...children){
+  const el = document.createElement(tag);
+  if(opts.class) el.className = opts.class;
+  if(opts.html !== undefined) el.innerHTML = opts.html;
+  if(opts.text !== undefined) el.textContent = opts.text;
+  if(opts.attrs){
+    for(const k in opts.attrs) el.setAttribute(k, opts.attrs[k]);
+  }
+  if(opts.onClick) el.addEventListener('click', opts.onClick);
+  if(opts.style) Object.assign(el.style, opts.style);
+  children.flat().forEach(c=>{
+    if(c==null) return;
+    if(typeof c === 'string') el.appendChild(document.createTextNode(c));
+    else el.appendChild(c);
+  });
+  return el;
+}
+function showToast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+function showModal(html){
+  $('#modal').innerHTML = '<div class="modal-handle"></div>' + html;
+  $('#modalBg').classList.add('open');
+}
+function closeModal(){
+  $('#modalBg').classList.remove('open');
+}
+$('#modalBg').addEventListener('click', e=>{
+  if(e.target.id==='modalBg') closeModal();
+});
+
+function avatarFor(p){
+  if(!p) return '🍙';
+  const emoji = p.gender==='male' ? '👨' : (p.gender==='female' ? '👩' : '🧑');
+  return emoji;
+}
+
+function refreshHeader(){
+  const p = state.profile;
+  const calc = state.calc;
+  $('#headerAvatar').textContent = avatarFor(p);
+  $('#headerBowl').textContent = '🍙';
+  if(!p){
+    $('#headerSubtitle').textContent = '呼噜呼噜~今天想吃点什么呀？';
+    $('#statusText').innerHTML = '张小丽阿姨：欢迎~先去 <span class="hl">「建档」</span> 里建个档案吧~';
+    return;
+  }
+  const s = state.todayCalc;
+  let msg = '';
+  if(s.intakeKcal < calc.target*0.5){
+    msg = `张小丽阿姨：今天吃得不多哦，<span class="hl">还差 ${Math.max(0,Math.round(calc.target-s.intakeKcal))} kcal</span>，加油~`;
+  } else if(s.intakeKcal > calc.target*1.1){
+    msg = `张小丽阿姨：今天已经超标啦，<span class="hl">超出 ${Math.round(s.intakeKcal-calc.target)} kcal</span>，明天少吃点~`;
+  } else if(s.intakeKcal >= calc.target*0.9){
+    msg = `张小丽阿姨：今天吃得很棒~<span class="hl">目标达成</span>，继续保持！`;
+  } else {
+    msg = `张小丽阿姨：今天进度 <span class="hl">${s.pct}%</span>，<span class="hl">还差 ${Math.max(0,Math.round(calc.target-s.intakeKcal))} kcal</span>~`;
+  }
+  $('#statusText').innerHTML = msg;
+  $('#headerSubtitle').textContent = `${p.gender==='male'?'先生':'女士'}，${p.goal==='bulk'?'增重':p.goal==='cut'?'减脂':'维持'}中 · 目标 ${calc.target} kcal`;
+}
+
+/* ===========================================================
+   6. VIEWS
+   =========================================================== */
+function render(){
+  refreshHeader();
+  const main = $('#mainContent');
+  main.innerHTML = '';
+  if(state.view==='home')      renderHome(main);         // 首页
+  else if(state.view==='profile')   renderProfile(main);   // 建档 F1
+  else if(state.view==='menu')      renderMenu(main);      // 菜单 F2/F3
+  else if(state.view==='burn')      renderBurn(main);      // 运动 F4
+  else if(state.view==='plan')      renderPlan(main);      // 计划 F5
+  else if(state.view==='trend')     renderProgress(main);  // 趋势 F6
+  else if(state.view==='settings')  renderSettings(main);  // 设置 F7
+}
+
+/* ----- 首页 (dashboard) ----- */
+function renderHome(main){
+  const p = state.profile;
+  const calc = state.calc;
+  const log = state.todayLog;
+  const s = state.todayCalc;
+
+  if(!p){
+    main.appendChild(htmlSection(`
+      <div class="empty">
+        <div class="emoji">🍙</div>
+        <div style="font-size:18px;font-weight:800;">还没建档哦</div>
+        <div class="hint">先告诉图图你的身体数据，<br>才好算出今天该吃多少~</div>
+        <button class="btn-pill" style="margin-top:20px" id="goProfile">去建档 →</button>
+      </div>
+    `));
+    $('#goProfile').onclick = ()=> switchView('profile');
+    return;
+  }
+
+  // Hero: 今日剩余热量
+  const hero = $el('div', {class:'hero', html:`
+    <div class="hero-emoji">${s.net>=0?'🥗':'🍔'}</div>
+    <div class="hero-label">今日剩余热量</div>
+    <div><span class="hero-value">${Math.abs(Math.round(s.net))}</span> <span class="hero-unit">kcal</span></div>
+    <div class="hero-sub">${s.net>=0?'还可以再吃这些':'今日已超标，记得多动动'}</div>
+  `});
+  main.appendChild(hero);
+
+  // 今日摄入 (with macro)
+  const intakePct = Math.min(100, s.pct);
+  const intakeCard = $el('div', {class:'card', html:`
+    <div class="section-title" style="padding:0 0 12px">🍽️ 今日摄入
+      <span class="badge">${s.pct}%</span>
+    </div>
+    <div class="progress-row">
+      <span>${s.intakeKcal} / ${calc.target} kcal</span>
+      <span>${s.intakeKcal > calc.target ? '⚠️ 已超标' : (s.pct>=90 ? '✅ 达成' : '继续努力')}</span>
+    </div>
+    <div class="progress"><div class="progress-fill ${s.intakeKcal>calc.target?'over':(s.pct>=90?'ok':'')}" style="width:${intakePct}%"></div></div>
+
+    <div style="margin-top:14px">
+      <div class="macro-row">
+        <div class="macro-emoji">🥩</div>
+        <div class="macro-info">
+          <div class="macro-label"><span>蛋白质</span><span>${s.intakeP.toFixed(1)} / ${calc.macros.p} g</span></div>
+          <div class="macro-bar"><div class="macro-fill p" style="width:${Math.min(100,s.intakeP/calc.macros.p*100)}%"></div></div>
+        </div>
+      </div>
+      <div class="macro-row">
+        <div class="macro-emoji">🍚</div>
+        <div class="macro-info">
+          <div class="macro-label"><span>碳水</span><span>${s.intakeC.toFixed(1)} / ${calc.macros.c} g</span></div>
+          <div class="macro-bar"><div class="macro-fill c" style="width:${Math.min(100,s.intakeC/calc.macros.c*100)}%"></div></div>
+        </div>
+      </div>
+      <div class="macro-row">
+        <div class="macro-emoji">🥑</div>
+        <div class="macro-info">
+          <div class="macro-label"><span>脂肪</span><span>${s.intakeF.toFixed(1)} / ${calc.macros.f} g</span></div>
+          <div class="macro-bar"><div class="macro-fill f" style="width:${Math.min(100,s.intakeF/calc.macros.f*100)}%"></div></div>
+        </div>
+      </div>
+    </div>
+  `});
+  main.appendChild(intakeCard);
+
+  // 今日四餐
+  main.appendChild(htmlSection(`<div class="section-title">🥢 今日四餐</div>`));
+  const meals = ['breakfast','lunch','dinner','snack'];
+  meals.forEach(m=>{
+    const items = log.meals[m]||[];
+    let kcal = 0;
+    items.forEach(it=>{
+      if(it.foodId==='__manual__') kcal += it.kcal||0;
+      else kcal += foodNutr(it.foodId, it.grams).kcal;
+    });
+    const card = $el('div', {class:'meal-card', html:`
+      <div class="meal-header">
+        <div class="meal-left">
+          <div class="meal-emoji">${MEAL_EMOJI[m]}</div>
+          <div class="meal-name">${MEAL_NAME[m]}</div>
+        </div>
+        <div class="meal-progress">${kcal} kcal · ${items.length} 样</div>
+      </div>
+      ${items.length===0 ? '<div class="meal-empty">还没有记录哦</div>' : ''}
+    `});
+    if(items.length>0){
+      const ul = $el('ul', {class:'meal-list'});
+      items.forEach((it)=>{
+        const li = $el('li', {class:'meal-item'});
+        const f = FOOD_DB.find(x=>x.id===it.foodId);
+        let n;
+        if(it.foodId==='__manual__'){ n = {kcal: it.kcal||0, p: it.p||0, c: it.c||0}; }
+        else n = foodNutr(it.foodId, it.grams);
+        const sub = it.foodId==='__manual__'
+          ? `手动 · ${it.kcal||0} kcal${it.p?` · P${it.p}g`:''}`
+          : `${it.grams}g · 蛋白 ${n.p}g · 碳水 ${n.c}g`;
+        const emoji = it.foodId==='__manual__' ? '🍱' : f.emoji;
+        const name  = it.foodId==='__manual__' ? (it.name||'外食') : f.name;
+        li.innerHTML = `
+          <div class="meal-item-emoji">${emoji}</div>
+          <div class="meal-item-info">
+            <div class="meal-item-name">${name}</div>
+            <div class="meal-item-sub">${sub}</div>
+          </div>
+          <div class="meal-item-kcal">${n.kcal}</div>
+        `;
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+    }
+    // Action: 查看 or 添加
+    const actions = $el('div', {class:'meal-actions'});
+    const addBtn = $el('button', {class:'btn-pill', html:'<span style="font-size:18px;line-height:1">+</span> 加菜'});
+    addBtn.onclick = ()=>{ state.currentMeal = m; switchView('menu'); };
+    actions.appendChild(addBtn);
+    card.appendChild(actions);
+    main.appendChild(card);
+  });
+}
+
+function htmlSection(html){
+  const d = document.createElement('div');
+  d.innerHTML = html;
+  return d.firstElementChild;
+}
+
+/* ----- 菜单 (今日四餐 + 记录) ----- */
+function renderMenu(main){
+  const p = state.profile;
+  if(!p){
+    main.appendChild(htmlSection(`
+      <div class="empty">
+        <div class="emoji">📋</div>
+        <div style="font-size:18px;font-weight:800;">请先建档</div>
+        <div class="hint">建档后才能记录饮食</div>
+        <button class="btn-pill" style="margin-top:20px" id="goProfile2">去建档 →</button>
+      </div>
+    `));
+    $('#goProfile2').onclick = ()=> switchView('profile');
+    return;
+  }
+  const log = state.todayLog;
+  const calc = state.calc;
+  const s = state.todayCalc;
+
+  // Summary hero
+  const hero = $el('div', {class:'hero', html:`
+    <div class="hero-emoji">🍽️</div>
+    <div class="hero-label">今日累计摄入</div>
+    <div><span class="hero-value">${s.intakeKcal}</span> <span class="hero-unit">/ ${calc.target} kcal</span></div>
+    <div class="hero-sub">蛋白 ${s.intakeP.toFixed(1)}g · 脂肪 ${s.intakeF.toFixed(1)}g · 碳水 ${s.intakeC.toFixed(1)}g</div>
+  `});
+  main.appendChild(hero);
+
+  // Sub-tab for meals
+  const sub = $el('div', {class:'subtabs'});
+  ['breakfast','lunch','dinner','snack'].forEach(m=>{
+    const btn = $el('button', {class:'subtab'+(state.currentMeal===m?' active':''), html:`${MEAL_EMOJI[m]} ${MEAL_NAME[m]}`});
+    btn.onclick = ()=>{ state.currentMeal = m; render(); };
+    sub.appendChild(btn);
+  });
+  main.appendChild(sub);
+
+  // current meal card
+  const items = log.meals[state.currentMeal]||[];
+  let kcal=0,p_=0,f_=0,c_=0;
+  items.forEach(it=>{
+    if(it.foodId==='__manual__'){ kcal += it.kcal||0; p_ += it.p||0; f_ += it.f||0; c_ += it.c||0; }
+    else { const n=foodNutr(it.foodId,it.grams); kcal+=n.kcal; p_+=n.p; f_+=n.f; c_+=n.c; }
+  });
+  const card = $el('div', {class:'meal-card', html:`
+    <div class="meal-header">
+      <div class="meal-left">
+        <div class="meal-emoji">${MEAL_EMOJI[state.currentMeal]}</div>
+        <div class="meal-name">${MEAL_NAME[state.currentMeal]}</div>
+      </div>
+      <div class="meal-progress">${kcal} kcal · 蛋白 ${p_.toFixed(1)}g</div>
+    </div>
+  `});
+  if(items.length===0){
+    card.appendChild($el('div', {class:'meal-empty', html:'这餐还没记录哦~ 点下面加个菜吧 🍳'}));
+  } else {
+    const ul = $el('ul', {class:'meal-list'});
+    items.forEach((it,idx)=>{
+      const li = $el('li', {class:'meal-item'});
+      const f = FOOD_DB.find(x=>x.id===it.foodId);
+      let n;
+      if(it.foodId==='__manual__'){ n = {kcal: it.kcal||0, p: it.p||0, f: it.f||0, c: it.c||0}; }
+      else n = foodNutr(it.foodId, it.grams);
+      const sub = it.foodId==='__manual__'
+        ? `手动 · ${it.kcal||0} kcal${it.p?` · P${it.p}g`:''}`
+        : `${it.grams}g · 蛋白 ${n.p}g · 脂肪 ${n.f}g · 碳水 ${n.c}g`;
+      const emoji = it.foodId==='__manual__' ? '🍱' : f.emoji;
+      const name  = it.foodId==='__manual__' ? (it.name||'外食') : f.name;
+      li.innerHTML = `
+        <div class="meal-item-emoji">${emoji}</div>
+        <div class="meal-item-info">
+          <div class="meal-item-name">${name}</div>
+          <div class="meal-item-sub">${sub}</div>
+        </div>
+        <div class="meal-item-kcal">${n.kcal} kcal</div>
+        <button class="meal-item-del" data-idx="${idx}">✕</button>
+      `;
+      li.querySelector('.meal-item-del').onclick = ()=>{
+        log.meals[state.currentMeal].splice(idx,1);
+        setTodayLog(log);
+        state.todayLog = log;
+        state.todayCalc = daySummary(log, fullCalc(p));
+        render();
+      };
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+  }
+  const actions = $el('div', {class:'meal-actions'});
+  const addBtn = $el('button', {class:'btn-pill', html:'<span style="font-size:18px;line-height:1">+</span> 选食物'});
+  addBtn.onclick = ()=> openAddFood(state.currentMeal);
+  const manualBtn = $el('button', {class:'btn-pill ghost', html:'✏️ 手动输入'});
+  manualBtn.onclick = ()=> openManualIntake(state.currentMeal);
+  actions.appendChild(addBtn);
+  actions.appendChild(manualBtn);
+  card.appendChild(actions);
+  main.appendChild(card);
+}
+
+/* ----- F4 消耗计算 ----- */
+function renderBurn(main){
+  const p = state.profile;
+  if(!p){
+    main.appendChild(htmlSection(`
+      <div class="empty">
+        <div class="emoji">🏃</div>
+        <div style="font-size:18px;font-weight:800;">请先建档</div>
+        <div class="hint">建档后才能记录运动</div>
+        <button class="btn-pill" style="margin-top:20px" id="goProfileBurn">去建档 →</button>
+      </div>
+    `));
+    $('#goProfileBurn').onclick = ()=> switchView('profile');
+    return;
+  }
+  const log = state.todayLog;
+  const calc = state.calc;
+  const s = state.todayCalc;
+
+  // Summary hero
+  const hero = $el('div', {class:'hero', html:`
+    <div class="hero-emoji">🔥</div>
+    <div class="hero-label">今日运动额外消耗</div>
+    <div><span class="hero-value">+${s.burnExtra}</span> <span class="hero-unit">kcal</span></div>
+    <div class="hero-sub">基础代谢 ${calc.tdee} kcal 已包含在 TDEE 目标里</div>
+  `});
+  main.appendChild(hero);
+
+  // 净缺口/盈余
+  const netCard = $el('div', {class:'card'});
+  const net = s.net;
+  netCard.innerHTML = `
+    <div class="progress-row">
+      <span>${p.goal==='bulk'?'今日热量盈余':'今日热量缺口'}</span>
+      <span style="color:${net>0?'var(--pink-500)':'var(--green-2)'}">${net>0?'+':''}${Math.round(net)} kcal</span>
+    </div>
+    <div style="font-size:12px;color:var(--brown-soft);margin-top:4px">= 目标 ${calc.target} − 摄入 ${s.intakeKcal} + 运动 ${s.burnExtra}</div>
+  `;
+  main.appendChild(netCard);
+
+  // 今日运动
+  main.appendChild(htmlSection(`<div class="section-title">🏃 今日运动 <button class="btn-pill small" id="addExBtn" style="margin-left:auto">+ 添加</button></div>`));
+  // Re-style the section-title to use flex for the button
+  const lastSec = main.lastChild;
+  lastSec.style.display = 'flex';
+  lastSec.style.alignItems = 'center';
+  lastSec.querySelector('#addExBtn').onclick = openAddExercise;
+
+  const exList = (log.exercises||[]);
+  if(exList.length===0){
+    main.appendChild(htmlSection(`
+      <div class="card">
+        <div class="empty" style="padding:20px 0">
+          <div class="emoji">🚶</div>
+          <div style="font-size:14px;font-weight:700">还没记录运动</div>
+          <div class="hint">点上面的「+ 添加」开始吧</div>
+        </div>
+      </div>
+    `));
+  } else {
+    const ec = $el('div', {class:'card'});
+    exList.forEach((e,idx)=>{
+      const a = ACTIVITY_DB.find(x=>x.id===e.metId);
+      const burn = exerciseBurn(e.metId, e.minutes, p.weight);
+      const row = $el('div', {class:'meal-item'});
+      row.innerHTML = `
+        <div class="meal-item-emoji">${a.emoji}</div>
+        <div class="meal-item-info">
+          <div class="meal-item-name">${a.name} · ${e.minutes} 分钟</div>
+          <div class="meal-item-sub">MET ${a.met} · ${p.weight}kg</div>
+        </div>
+        <div class="meal-item-kcal" style="color:var(--blue-2)">+${burn} kcal</div>
+        <button class="meal-item-del" data-idx="${idx}">✕</button>
+      `;
+      row.querySelector('.meal-item-del').onclick = ()=>{
+        log.exercises.splice(idx,1);
+        setTodayLog(log);
+        state.todayLog = log;
+        state.todayCalc = daySummary(log, fullCalc(p));
+        render();
+      };
+      ec.appendChild(row);
+    });
+    main.appendChild(ec);
+  }
+
+  // 活动库快捷选择
+  main.appendChild(htmlSection(`<div class="section-title">⚡ 快速选择活动</div>`));
+  const actGrid = $el('div', {class:'food-grid'});
+  ACTIVITY_DB.forEach(a=>{
+    const tile = $el('div', {class:'food-tile'});
+    tile.innerHTML = `
+      <div class="food-tile-emoji">${a.emoji}</div>
+      <div class="food-tile-name">${a.name}</div>
+      <div class="food-tile-kcal">MET ${a.met}</div>
+    `;
+    tile.onclick = ()=> openAddExercise(a.id);
+    actGrid.appendChild(tile);
+  });
+  main.appendChild(actGrid);
+}
+
+/* ----- Plan ----- */
+function renderPlan(main){
+  const p = state.profile;
+  if(!p){
+    main.appendChild(htmlSection(`
+      <div class="empty">
+        <div class="emoji">✨</div>
+        <div style="font-size:18px;font-weight:800;">请先建档</div>
+        <div class="hint">建档后才能生成专属菜单</div>
+        <button class="btn-pill" style="margin-top:20px" id="goProfile3">去建档 →</button>
+      </div>
+    `));
+    $('#goProfile3').onclick = ()=> switchView('profile');
+    return;
+  }
+  const calc = state.calc;
+  const log = state.todayLog;
+  const totalMealsKcal = ['breakfast','lunch','dinner','snack'].reduce((sum,m)=>{
+    return sum + (log.meals[m]||[]).reduce((a,b)=>{
+      if(b.foodId==='__manual__') return a + (b.kcal||0);
+      return a + foodNutr(b.foodId,b.grams).kcal;
+    },0);
+  },0);
+  const filled = totalMealsKcal > 100;
+
+  // Top plan card
+  const pc = $el('div', {class:'plan-card'});
+  pc.innerHTML = `
+    <h3>✨ 今日菜单生成器</h3>
+    <p>基于你的目标 ${calc.target} kcal 一键配四餐，蛋白/脂肪/碳水自动平衡</p>
+    <button class="btn-pill yellow" id="genBtn" style="background:var(--yellow);color:var(--brown)">⚡ 一键生成今日菜单</button>
+    ${filled ? '<div style="font-size:11px;color:var(--brown-light);margin-top:8px">⚠️ 当前已有记录，生成会覆盖</div>' : ''}
+  `;
+  main.appendChild(pc);
+  pc.querySelector('#genBtn').onclick = ()=>{
+    generatePlan();
+  };
+
+  // Food database browser
+  main.appendChild(htmlSection(`<div class="section-title">🍽️ 食物库</div>`));
+  const sub = $el('div', {class:'subtabs'});
+  const cats = [{id:'all',name:'🌈 全部'},...Object.keys(CAT_NAME).map(k=>({id:k,name:CAT_EMOJI[k]+' '+CAT_NAME[k]}))];
+  cats.forEach(c=>{
+    const btn = $el('button', {class:'subtab'+(state.foodCat===c.id?' active':''), html:c.name});
+    btn.onclick = ()=>{ state.foodCat = c.id; render(); };
+    sub.appendChild(btn);
+  });
+  main.appendChild(sub);
+
+  // search
+  const search = $el('div', {class:'search-bar', html:`
+    <span>🔍</span>
+    <input id="foodSearch" placeholder="搜索食物...">
+  `});
+  main.appendChild(search);
+
+  // food grid
+  const grid = $el('div', {class:'food-grid', id:'foodGrid'});
+  function renderGrid(){
+    const q = (search.querySelector('input').value || '').toLowerCase();
+    grid.innerHTML = '';
+    let list = FOOD_DB;
+    if(state.foodCat!=='all') list = list.filter(f=>f.cat===state.foodCat);
+    if(q) list = list.filter(f=>f.name.toLowerCase().includes(q));
+    if(list.length===0){
+      grid.appendChild($el('div', {class:'empty', style:{gridColumn:'1/-1'}, html:'<div class="emoji">🤷</div>没找到这个食物'}));
+      return;
+    }
+    list.forEach(f=>{
+      const tile = $el('div', {class:'food-tile'});
+      tile.innerHTML = `
+        <div class="food-tile-emoji">${f.emoji}</div>
+        <div class="food-tile-name">${f.name}</div>
+        <div class="food-tile-kcal">${f.kcal} kcal/100g</div>
+        <div style="font-size:10px;color:var(--brown-soft);margin-top:2px">P${f.p} F${f.f} C${f.c}</div>
+      `;
+      tile.onclick = ()=> openAddFood(state.currentMeal, f.id);
+      grid.appendChild(tile);
+    });
+  }
+  renderGrid();
+  search.querySelector('input').oninput = renderGrid;
+  main.appendChild(grid);
+
+  // Activity database
+  main.appendChild(htmlSection(`<div class="section-title">🏃 活动库</div>`));
+  const actGrid = $el('div', {class:'food-grid'});
+  ACTIVITY_DB.forEach(a=>{
+    const tile = $el('div', {class:'food-tile'});
+    tile.innerHTML = `
+      <div class="food-tile-emoji">${a.emoji}</div>
+      <div class="food-tile-name">${a.name}</div>
+      <div class="food-tile-kcal">MET ${a.met}</div>
+    `;
+    tile.onclick = ()=> openAddExercise(a.id);
+    actGrid.appendChild(tile);
+  });
+  main.appendChild(actGrid);
+}
+
+/* ----- F6 进度追踪 ----- */
+function renderProgress(main){
+  const p = state.profile;
+  if(!p){
+    main.appendChild(htmlSection(`
+      <div class="empty">
+        <div class="emoji">📈</div>
+        <div style="font-size:18px;font-weight:800;">请先建档</div>
+        <div class="hint">建档后才能看到趋势</div>
+        <button class="btn-pill" style="margin-top:20px" id="goProfile4">去建档 →</button>
+      </div>
+    `));
+    $('#goProfile4').onclick = ()=> switchView('profile');
+    return;
+  }
+  const logs = loadLogs();
+  const days = Object.keys(logs).sort();
+
+  // Weight chart
+  const wcard = $el('div', {class:'chart-card'});
+  wcard.innerHTML = `
+    <h3>📈 体重变化趋势</h3>
+    <div class="chart-box"><canvas id="weightChart"></canvas></div>
+  `;
+  main.appendChild(wcard);
+
+  // weight data
+  const wData = days.filter(d=>logs[d].weight).map(d=>({x:d, y:logs[d].weight}));
+  if(wData.length===0){
+    wcard.querySelector('.chart-box').innerHTML = '<div class="empty"><div class="emoji">⚖️</div><div>还没称重数据</div><div class="hint">点下方按钮记录今天体重</div></div>';
+  } else {
+    setTimeout(()=>{
+      if(state.chart) state.chart.destroy();
+      const ctx = wcard.querySelector('canvas').getContext('2d');
+      state.chart = new Chart(ctx, {
+        type:'line',
+        data:{
+          labels: wData.map(d=>d.x.slice(5)),
+          datasets:[{
+            label:'体重 (kg)',
+            data: wData.map(d=>d.y),
+            borderColor:'#FF8AA0',
+            backgroundColor:'rgba(255,138,160,0.15)',
+            borderWidth:3,
+            tension:0.35,
+            fill:true,
+            pointBackgroundColor:'#FF8AA0',
+            pointRadius:5,
+            pointHoverRadius:7,
+          }]
+        },
+        options:{
+          responsive:true, maintainAspectRatio:false,
+          plugins:{legend:{display:false}},
+          scales:{
+            y:{ticks:{color:'#8B6B5A', font:{size:11}}, grid:{color:'rgba(0,0,0,0.05)'}},
+            x:{ticks:{color:'#8B6B5A', font:{size:10}}, grid:{display:false}}
+          }
+        }
+      });
+    }, 50);
+  }
+
+  // Weight add button
+  const wAddCard = $el('div', {class:'card'});
+  wAddCard.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-size:14px;font-weight:700">今日体重</div>
+        <div style="font-size:18px;font-weight:800;color:var(--pink-500)">${logs[todayKey()].weight ? logs[todayKey()].weight + ' kg' : '未记录'}</div>
+      </div>
+      <button class="btn-pill" id="addW">⚖️ 记录</button>
+    </div>
+  `;
+  main.appendChild(wAddCard);
+  wAddCard.querySelector('#addW').onclick = openAddWeight;
+
+  // Weight history
+  if(wData.length>0){
+    const wlist = $el('div', {class:'chart-card'});
+    wlist.innerHTML = `<h3>📋 历史记录</h3><div class="weight-list" id="wList"></div>`;
+    main.appendChild(wlist);
+    const listEl = wlist.querySelector('#wList');
+    [...wData].reverse().forEach((d,i,arr)=>{
+      const prev = arr[i+1];
+      const delta = prev ? (d.y - prev.y) : 0;
+      const cls = delta>0.05 ? 'up' : (delta<-0.05?'down':'');
+      const sym = delta>0.05 ? '↑' : (delta<-0.05 ? '↓' : '·');
+      listEl.insertAdjacentHTML('beforeend', `
+        <div class="weight-list-row">
+          <div><div>${d.x}</div></div>
+          <div class="w">${d.y} kg</div>
+          ${prev ? `<div class="delta ${cls}">${sym} ${Math.abs(delta).toFixed(1)}</div>` : '<div class="delta">起点</div>'}
+        </div>
+      `);
+    });
+  }
+
+  // Calorie summary
+  main.appendChild(htmlSection(`<div class="section-title">📊 7天汇总</div>`));
+  const last7 = days.slice(-7);
+  let totalIntake=0, totalBurn=0, totalTarget=0;
+  const calc = state.calc;
+  last7.forEach(d=>{
+    const ds = daySummary(logs[d], calc);
+    totalIntake += ds.intakeKcal;
+    totalBurn += ds.burnExtra;
+    totalTarget += calc.target;
+  });
+  const avgIntake = last7.length ? Math.round(totalIntake/last7.length) : 0;
+  const avgBurn = last7.length ? Math.round(totalBurn/last7.length) : 0;
+  const netAvg = avgIntake - avgBurn - calc.target;
+  const sumCard = $el('div', {class:'card'});
+  sumCard.innerHTML = `
+    <div class="stat-grid">
+      <div class="stat"><div class="v">${avgIntake}</div><div class="l">日均摄入 (kcal)</div></div>
+      <div class="stat"><div class="v" style="color:var(--blue-2)">+${avgBurn}</div><div class="l">日均运动 (kcal)</div></div>
+      <div class="stat"><div class="v" style="color:var(--pink-500)">${calc.target}</div><div class="l">日均目标 (kcal)</div></div>
+      <div class="stat"><div class="v" style="color:${netAvg>0?'var(--pink-500)':'var(--green-2)'}">${netAvg>0?'+':''}${Math.round(netAvg)}</div><div class="l">日均${p.goal==='bulk'?'盈余':'缺口'}</div></div>
+    </div>
+  `;
+  main.appendChild(sumCard);
+
+  if(netAvg < -800){
+    main.appendChild(htmlSection(`
+      <div class="advice">
+        <div class="a-emoji">⚠️</div>
+        <div>减脂速度偏快（缺口 > 800 kcal/天），<br>建议不低于 TDEE - 500，长期更安全~</div>
+      </div>
+    `));
+  }
+}
+
+/* ----- 设置 (提醒与提示 + 数据管理) ----- */
+function renderSettings(main){
+  const p = state.profile;
+  if(!p){
+    main.appendChild(htmlSection(`
+      <div class="empty">
+        <div class="emoji">🔔</div>
+        <div style="font-size:18px;font-weight:800;">请先建档</div>
+        <div class="hint">建档后才能给出智能提醒</div>
+        <button class="btn-pill" style="margin-top:20px" id="goProfileRem">去建档 →</button>
+      </div>
+    `));
+    $('#goProfileRem').onclick = ()=> switchView('profile');
+    return;
+  }
+  const calc = state.calc;
+  const log = state.todayLog;
+  const s = state.todayCalc;
+  const hr = new Date().getHours();
+  const reminders = [];
+
+  // ====== 智能提示（按当前状态生成） ======
+  // 1. 摄入接近目标
+  if(s.pct >= 90 && s.pct <= 110){
+    reminders.push({icon:'🎉', type:'good', title:'今日目标已达成', body:`已摄入 ${s.intakeKcal} kcal (${s.pct}%)，剩余 ${Math.max(0,Math.round(calc.target-s.intakeKcal))} kcal 可加餐`, tag:'今天'});
+  } else if(s.pct > 110){
+    reminders.push({icon:'⚠️', type:'warn', title:'今日热量超标', body:`已超标 ${Math.round(s.intakeKcal-calc.target)} kcal，明天记得少吃点~`, tag:'警告'});
+  }
+
+  // 2. 蛋白未达标
+  if(s.intakeP < calc.macros.p*0.5 && s.intakeKcal > 200){
+    const left = Math.max(0, Math.round(calc.macros.p - s.intakeP));
+    reminders.push({icon:'🥚', type:'tip', title:'蛋白质还没吃够', body:`还差 <b>${left} g</b> 蛋白，建议加餐 <b>鸡蛋 / 牛奶 / 鸡胸肉</b>`, tag:'建议'});
+  } else if(s.intakeP >= calc.macros.p && s.intakeKcal > 100){
+    reminders.push({icon:'💪', type:'good', title:'蛋白质达标！', body:`已摄入 ${Math.round(s.intakeP)}/${calc.macros.p} g，肌肉有保障~`, tag:'今天'});
+  }
+
+  // 3. 吃太少
+  if(s.intakeKcal < calc.target*0.3 && hr > 17){
+    reminders.push({icon:'🍚', type:'tip', title:'今天吃得有点少', body:'已经傍晚 6 点了，按时吃饭很重要哦~', tag:'建议'});
+  } else if(s.intakeKcal < calc.target*0.15 && hr > 12){
+    reminders.push({icon:'🥣', type:'tip', title:'中午要记得吃饭', body:'摄入不足会影响基础代谢，少食多餐~', tag:'建议'});
+  }
+
+  // 4. 瘦子专属：增重要多吃
+  if(p.goal === 'bulk' && s.pct < 70 && hr > 20){
+    reminders.push({icon:'🍔', type:'tip', title:'增重目标还没达成', body:`今天只吃了 ${s.pct}%，睡前可以加杯牛奶或坚果~`, tag:'增重'});
+  }
+
+  // 5. 减脂专属：减太快警告
+  if(p.goal === 'cut' && s.net < -800){
+    reminders.push({icon:'⚠️', type:'warn', title:'减脂缺口过大', body:`缺口 ${Math.round(s.net)} kcal > 800，长期过快会掉肌肉，建议不低于 TDEE-500`, tag:'警告'});
+  }
+
+  // 6. 增重专属：还差很多
+  if(p.goal === 'bulk' && s.net < 200 && hr > 21){
+    reminders.push({icon:'🥩', type:'tip', title:'热量盈余还不够', body:`当前盈余 ${Math.round(s.net)} kcal，加餐来一份鸡胸 + 米饭吧~`, tag:'增重'});
+  }
+
+  // 7. 运动后警告：小心报复性进食
+  if(s.burnExtra > 300 && s.intakeKcal > calc.target*1.1){
+    reminders.push({icon:'🤔', type:'warn', title:'小心"运动后多吃"', body:`运动消耗 +${s.burnExtra} kcal，但总摄入已超目标，别让运动白费~`, tag:'注意'});
+  }
+
+  // 8. 体重记录
+  if(!log.weight){
+    reminders.push({icon:'⚖️', type:'tip', title:'今天还没称重', body:'建议每天同一时间称一次，追踪体重变化趋势', tag:'日常'});
+  }
+
+  // 9. 运动提醒（久坐用户）
+  if(p.activity <= 1.375 && s.burnExtra === 0 && hr > 14){
+    reminders.push({icon:'🚶', type:'tip', title:'今天还没动一动', body:`活动水平「久坐/轻度」的朋友，每天散个步也能额外消耗 100-200 kcal`, tag:'运动'});
+  }
+
+  // 10. 鼓励型提醒
+  if(s.pct >= 80 && s.pct < 90){
+    reminders.push({icon:'✨', type:'good', title:'还差一点就达成！', body:`已完成 ${s.pct}%，再吃一点点就 OK`, tag:'鼓励'});
+  }
+
+  // ====== 渲染 ======
+  if(reminders.length === 0){
+    main.appendChild(htmlSection(`
+      <div class="empty">
+        <div class="emoji">🌸</div>
+        <div style="font-size:18px;font-weight:800;">一切都在掌控中</div>
+        <div class="hint">今天暂时没有需要提醒的事~<br>继续保持！</div>
+      </div>
+    `));
+    return;
+  }
+
+  // 统计
+  const goodCount = reminders.filter(r=>r.type==='good').length;
+  const warnCount = reminders.filter(r=>r.type==='warn').length;
+  const tipCount  = reminders.filter(r=>r.type==='tip').length;
+  main.appendChild(htmlSection(`
+    <div class="card" style="background:linear-gradient(135deg,#FFE0E8,#FFD0DA)">
+      <div style="display:flex;justify-content:space-around;text-align:center">
+        <div><div style="font-size:24px;font-weight:800;color:var(--green-2)">${goodCount}</div><div style="font-size:11px;color:var(--brown-light);font-weight:700">赞</div></div>
+        <div><div style="font-size:24px;font-weight:800;color:var(--blue-2)">${tipCount}</div><div style="font-size:11px;color:var(--brown-light);font-weight:700">建议</div></div>
+        <div><div style="font-size:24px;font-weight:800;color:#E04F73">${warnCount}</div><div style="font-size:11px;color:var(--brown-light);font-weight:700">注意</div></div>
+      </div>
+    </div>
+  `));
+
+  // 渲染所有提醒
+  main.appendChild(htmlSection(`<div class="section-title">🔔 智能提醒 (${reminders.length})</div>`));
+  reminders.forEach(r=>{
+    const bg = r.type==='good' ? 'linear-gradient(135deg,#E0F4D2,#A8D87E)' :
+               r.type==='warn' ? 'linear-gradient(135deg,#FFE0E0,#FFB8B8)' :
+               'linear-gradient(135deg,#FFF1C2,#FFE49A)';
+    const tagColor = r.type==='good' ? '#5BA53A' :
+                     r.type==='warn' ? '#E04F73' :
+                     '#C99200';
+    const card = $el('div', {class:'card', html:`
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div style="font-size:36px;flex-shrink:0">${r.icon}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+            <div style="font-weight:800;font-size:15px;color:var(--brown)">${r.title}</div>
+            <span class="tag" style="background:${bg};color:${tagColor}">${r.tag}</span>
+          </div>
+          <div style="font-size:13px;color:var(--brown-light);line-height:1.6">${r.body}</div>
+        </div>
+      </div>
+    `});
+    main.appendChild(card);
+  });
+
+  // 底部提示
+  main.appendChild(htmlSection(`
+    <div class="advice">
+      <div class="a-emoji">💡</div>
+      <div>所有提示为<b>建议语气</b>，不制造焦虑。<br>身体感受最重要，不舒服就休息~</div>
+    </div>
+  `));
+}
+
+/* ----- Profile ----- */
+function renderProfile(main){
+  const p = state.profile;
+
+  // Profile editor card
+  const pc = $el('div', {class:'card'});
+  pc.innerHTML = `
+    <div class="section-title" style="padding:0 0 12px">📋 我的档案</div>
+    ${!p ? '<div style="text-align:center;padding:10px;color:var(--brown-soft)">还没建档，填写下面的信息开始吧 👇</div>' : ''}
+    <div class="field">
+      <label>性别</label>
+      <div class="radio-group" id="genderGroup">
+        <div class="radio-pill ${p&&p.gender==='male'?'selected':''}" data-v="male">👨 男</div>
+        <div class="radio-pill ${p&&p.gender==='female'?'selected':''}" data-v="female">👩 女</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>年龄</label>
+      <input type="number" id="fAge" value="${p?p.age:''}" placeholder="如 25">
+    </div>
+    <div style="display:flex;gap:10px">
+      <div class="field" style="flex:1">
+        <label>身高 (cm)</label>
+        <input type="number" id="fHeight" value="${p?p.height:''}" placeholder="如 175">
+      </div>
+      <div class="field" style="flex:1">
+        <label>体重 (kg)</label>
+        <input type="number" id="fWeight" step="0.1" value="${p?p.weight:''}" placeholder="如 70">
+      </div>
+    </div>
+    <div class="field">
+      <label>活动水平</label>
+      <div class="radio-group" id="actGroup">
+        <div class="radio-pill" data-v="1.2">久坐</div>
+        <div class="radio-pill" data-v="1.375">轻度</div>
+        <div class="radio-pill" data-v="1.55">中度</div>
+        <div class="radio-pill" data-v="1.725">高度</div>
+        <div class="radio-pill" data-v="1.9">极高</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>目标</label>
+      <div class="radio-group" id="goalGroup">
+        <div class="radio-pill" data-v="bulk">💪 增重</div>
+        <div class="radio-pill" data-v="cut">🥗 减脂</div>
+        <div class="radio-pill" data-v="maintain">⚖️ 维持</div>
+      </div>
+    </div>
+    <button class="btn-pill" style="width:100%;justify-content:center;margin-top:8px" id="saveProfile">保存档案</button>
+  `;
+  main.appendChild(pc);
+
+  // selected states
+  function setSelected(group, val){
+    group.querySelectorAll('.radio-pill').forEach(el=>{
+      el.classList.toggle('selected', el.dataset.v===String(val));
+    });
+  }
+  setSelected(pc.querySelector('#actGroup'), p?p.activity:'1.55');
+  setSelected(pc.querySelector('#goalGroup'), p?p.goal:'cut');
+
+  let chosenGender = p?p.gender:'male';
+  pc.querySelectorAll('#genderGroup .radio-pill').forEach(el=>{
+    el.onclick = ()=>{ chosenGender=el.dataset.v; setSelected(pc.querySelector('#genderGroup'), chosenGender); };
+  });
+  let chosenAct = p?String(p.activity):'1.55';
+  pc.querySelectorAll('#actGroup .radio-pill').forEach(el=>{
+    el.onclick = ()=>{ chosenAct=el.dataset.v; setSelected(pc.querySelector('#actGroup'), chosenAct); };
+  });
+  let chosenGoal = p?p.goal:'cut';
+  pc.querySelectorAll('#goalGroup .radio-pill').forEach(el=>{
+    el.onclick = ()=>{ chosenGoal=el.dataset.v; setSelected(pc.querySelector('#goalGroup'), chosenGoal); };
+  });
+
+  pc.querySelector('#saveProfile').onclick = ()=>{
+    const age = +pc.querySelector('#fAge').value;
+    const height = +pc.querySelector('#fHeight').value;
+    const weight = +pc.querySelector('#fWeight').value;
+    if(!age || !height || !weight){
+      showToast('请把信息填完整哦~');
+      return;
+    }
+    const newP = {gender:chosenGender, age, height, weight, activity:parseFloat(chosenAct), goal:chosenGoal};
+    saveProfile(newP);
+    state.profile = newP;
+    state.calc = fullCalc(newP);
+    state.todayCalc = daySummary(state.todayLog, state.calc);
+    showToast('保存成功！🎉');
+    render();
+  };
+
+  // If profile exists, show summary
+  if(p){
+    const calc = state.calc;
+    const sumCard = $el('div', {class:'card'});
+    sumCard.innerHTML = `
+      <div class="section-title" style="padding:0 0 12px">📊 你的数据</div>
+      <div class="profile-row"><span class="k">基础代谢 BMR</span><span class="v">${calc.bmr} kcal</span></div>
+      <div class="profile-row"><span class="k">每日消耗 TDEE</span><span class="v">${calc.tdee} kcal</span></div>
+      <div class="profile-row"><span class="k">每日目标</span><span class="v" style="color:var(--pink-500)">${calc.target} kcal</span></div>
+      <div class="profile-row"><span class="k">蛋白 / 脂肪 / 碳水</span><span class="v">${calc.macros.p} / ${calc.macros.f} / ${calc.macros.c} g</span></div>
+      <div class="profile-row"><span class="k">目标方向</span><span class="v">${p.goal==='bulk'?'💪 增重':p.goal==='cut'?'🥗 减脂':'⚖️ 维持'}</span></div>
+    `;
+    main.appendChild(sumCard);
+  }
+
+  // Actions
+  main.appendChild(htmlSection(`<div class="section-title">⚙️ 数据管理</div>`));
+  const al = $el('div', {class:'action-list'});
+  al.innerHTML = `
+    <div class="action-item" id="exportData"><div class="ai-emoji">📤</div><div>导出我的数据 (JSON)</div><div class="ai-arrow">›</div></div>
+    <div class="action-item" id="importData"><div class="ai-emoji">📥</div><div>导入数据</div><div class="ai-arrow">›</div></div>
+    <div class="action-item" id="clearData" style="color:#E04F73"><div class="ai-emoji">🗑️</div><div>清空所有数据</div><div class="ai-arrow">›</div></div>
+  `;
+  main.appendChild(al);
+
+  al.querySelector('#exportData').onclick = ()=>{
+    const data = JSON.stringify({profile:state.profile, logs:loadLogs()}, null, 2);
+    const blob = new Blob([data], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'menu_data_'+todayKey()+'.json';
+    a.click();
+    showToast('已导出 ✨');
+  };
+  al.querySelector('#importData').onclick = ()=>{
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'application/json';
+    inp.onchange = e=>{
+      const f = e.target.files[0];
+      if(!f) return;
+      const r = new FileReader();
+      r.onload = ()=>{
+        try{
+          const d = JSON.parse(r.result);
+          if(d.profile){ saveProfile(d.profile); state.profile = d.profile; }
+          if(d.logs){ saveLogs(d.logs); }
+          state.calc = fullCalc(state.profile);
+          state.todayLog = getTodayLog();
+          state.todayCalc = daySummary(state.todayLog, state.calc);
+          showToast('导入成功 🎉');
+          render();
+        }catch(err){ showToast('文件格式不对哦'); }
+      };
+      r.readAsText(f);
+    };
+    inp.click();
+  };
+  al.querySelector('#clearData').onclick = ()=>{
+    if(confirm('真的要清空所有数据吗？此操作不可恢复！')){
+      localStorage.removeItem(KEY_PROFILE);
+      localStorage.removeItem(KEY_LOGS);
+      state.profile = null; state.calc = null;
+      state.todayLog = getTodayLog();
+      state.todayCalc = daySummary(state.todayLog, null);
+      showToast('已清空');
+      render();
+    }
+  };
+
+  // About
+  main.appendChild(htmlSection(`<div class="section-title">ℹ️ 关于</div>`));
+  const about = $el('div', {class:'card'});
+  about.innerHTML = `
+    <div style="font-size:13px;color:var(--brown-light);line-height:1.7">
+      <div style="font-weight:800;color:var(--brown);font-size:15px;margin-bottom:6px">图图家的小饭桌 v1.0</div>
+      帮你"算清楚、吃明白"的个人菜单工具<br>
+      数据全部存在本机，不上传任何服务器<br>
+      算法：Mifflin-St Jeor 公式 + MET 运动消耗
+    </div>
+    <div style="margin-top:12px;font-size:11px;color:var(--brown-soft);text-align:center">🌸 用心吃饭，好好生活 🌸</div>
+  `;
+  main.appendChild(about);
+}
+
+/* ===========================================================
+   7. MODALS
+   =========================================================== */
+
+// Add food modal
+function openAddFood(meal, preselectId){
+  const log = state.todayLog;
+  const cur = log.meals[meal] || [];
+  const initialId = preselectId || (cur.length>0 ? cur[cur.length-1].foodId : null);
+  let chosen = initialId;
+  let grams = 100;
+
+  function renderModal(){
+    const f = FOOD_DB.find(x=>x.id===chosen);
+    const preview = foodNutr(chosen, grams);
+    showModal(`
+      <button class="modal-close" id="mClose">✕</button>
+      <div class="modal-title">加到「${MEAL_NAME[meal]}」</div>
+
+      <div style="font-size:13px;color:var(--brown-light);font-weight:700;margin-bottom:8px">选择食物</div>
+      <div class="search-bar" style="margin:0 0 12px">
+        <span>🔍</span>
+        <input id="fSearch" placeholder="搜索食物...">
+      </div>
+      <div class="food-grid" id="fGrid" style="padding:0;max-height:240px;overflow-y:auto"></div>
+
+      ${f ? `
+        <div style="margin-top:14px;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#FFE0E8,#FFC8D5);padding:12px;border-radius:14px">
+          <div style="font-size:42px">${f.emoji}</div>
+          <div style="flex:1">
+            <div style="font-weight:800;font-size:16px">${f.name}</div>
+            <div style="font-size:11px;color:var(--brown-light)">每100g: ${f.kcal} kcal · P${f.p} F${f.f} C${f.c}</div>
+          </div>
+        </div>
+
+        <div style="font-size:13px;color:var(--brown-light);font-weight:700;margin:14px 0 6px">份量 (克)</div>
+        <div class="gram-input">
+          <input type="number" id="fGrams" value="${grams}" step="10" min="1">
+          <span class="unit">g</span>
+        </div>
+        <div class="gram-row">
+          <div class="gram-pill" data-g="50">50g</div>
+          <div class="gram-pill" data-g="100">100g</div>
+          <div class="gram-pill" data-g="150">150g</div>
+          <div class="gram-pill" data-g="200">200g</div>
+          <div class="gram-pill" data-g="300">300g</div>
+        </div>
+
+        <div class="preview-stat">
+          <div><div class="v">${preview.kcal}</div><div class="l">kcal</div></div>
+          <div><div class="v">${preview.p}</div><div class="l">蛋白 g</div></div>
+          <div><div class="v">${preview.f}</div><div class="l">脂肪 g</div></div>
+          <div><div class="v">${preview.c}</div><div class="l">碳水 g</div></div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-pill ghost" id="mCancel">取消</button>
+          <button class="btn-pill" id="mAdd">加入这餐</button>
+        </div>
+      ` : ''}
+    `);
+    $('#mClose').onclick = closeModal;
+    if(f){
+      $('#mCancel').onclick = closeModal;
+      $('#mAdd').onclick = ()=>{
+        if(!chosen) return;
+        const g = +$('#fGrams').value || 100;
+        log.meals[meal] = log.meals[meal] || [];
+        log.meals[meal].push({foodId:chosen, grams:g});
+        setTodayLog(log);
+        state.todayLog = log;
+        state.todayCalc = daySummary(log, state.calc);
+        closeModal();
+        showToast('已加到'+MEAL_NAME[meal]+' ✨');
+        render();
+      };
+      $('#fGrams').oninput = e=>{ grams = +e.target.value || 0; renderModal(); };
+      document.querySelectorAll('.gram-pill').forEach(el=>{
+        el.onclick = ()=>{ grams = +el.dataset.g; renderModal(); };
+      });
+    }
+    // food grid
+    const grid = $('#fGrid');
+    function renderGrid(){
+      const q = (($('#fSearch')||{}).value || '').toLowerCase();
+      grid.innerHTML = '';
+      let list = FOOD_DB;
+      if(q) list = list.filter(x=>x.name.toLowerCase().includes(q));
+      list.forEach(ff=>{
+        const tile = document.createElement('div');
+        tile.className = 'food-tile';
+        if(ff.id===chosen) tile.style.borderColor = 'var(--pink-400)';
+        tile.innerHTML = `
+          <div class="food-tile-emoji">${ff.emoji}</div>
+          <div class="food-tile-name">${ff.name}</div>
+          <div class="food-tile-kcal">${ff.kcal}</div>
+        `;
+        tile.onclick = ()=>{ chosen = ff.id; grams = 100; renderModal(); };
+        grid.appendChild(tile);
+      });
+    }
+    if(grid) {
+      renderGrid();
+      const inp = $('#fSearch');
+      if(inp) inp.oninput = renderGrid;
+    }
+  }
+  renderModal();
+}
+
+function openManualIntake(meal){
+  let kcal = 200, p=0, f=0, c=0;
+  function rer(){
+    showModal(`
+      <button class="modal-close" id="mClose">✕</button>
+      <div class="modal-title">手动加到「${MEAL_NAME[meal]}」</div>
+      <div style="font-size:12px;color:var(--brown-soft);text-align:center;margin-bottom:14px">适合食物库里没有的外食 😋</div>
+
+      <div class="field">
+        <label>热量 (kcal)</label>
+        <input type="number" id="mKcal" value="${kcal}">
+      </div>
+      <div style="display:flex;gap:8px">
+        <div class="field" style="flex:1"><label>蛋白 (g)</label><input type="number" id="mP" value="${p}" step="0.1"></div>
+        <div class="field" style="flex:1"><label>脂肪 (g)</label><input type="number" id="mF" value="${f}" step="0.1"></div>
+        <div class="field" style="flex:1"><label>碳水 (g)</label><input type="number" id="mC" value="${c}" step="0.1"></div>
+      </div>
+      <div class="field">
+        <label>名称（可选）</label>
+        <input type="text" id="mName" placeholder="如：沙县小吃套餐">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-pill ghost" id="mCancel">取消</button>
+        <button class="btn-pill" id="mOK">加入</button>
+      </div>
+    `);
+    $('#mClose').onclick = closeModal;
+    $('#mCancel').onclick = closeModal;
+    $('#mKcal').oninput = e=>{ kcal = +e.target.value || 0; };
+    $('#mP').oninput = e=>{ p = +e.target.value || 0; };
+    $('#mF').oninput = e=>{ f = +e.target.value || 0; };
+    $('#mC').oninput = e=>{ c = +e.target.value || 0; };
+    $('#mOK').onclick = ()=>{
+      const name = $('#mName').value || '外食';
+      const log = state.todayLog;
+      log.manualIntake = (log.manualIntake || 0) + kcal;
+      // store macros too via a fake "manual" record? simple: just bump manualIntake
+      // For accurate macro, we add a pseudo record
+      log.meals[meal] = log.meals[meal] || [];
+      log.meals[meal].push({foodId:'__manual__', grams:1, name, kcal, p, f, c});
+      setTodayLog(log);
+      state.todayLog = log;
+      state.todayCalc = daySummary(log, state.calc);
+      closeModal();
+      showToast('已加到'+MEAL_NAME[meal]+' ✨');
+      render();
+    };
+  }
+  rer();
+}
+
+// (Duplicate definitions removed; consolidated above.)
+
+
+// Add exercise modal
+function openAddExercise(preselectId){
+  const p = state.profile;
+  if(!p) return;
+  let chosen = preselectId || 'run';
+  let minutes = 30;
+  function rer(){
+    const a = ACTIVITY_DB.find(x=>x.id===chosen);
+    const burn = exerciseBurn(chosen, minutes, p.weight);
+    showModal(`
+      <button class="modal-close" id="mClose">✕</button>
+      <div class="modal-title">加运动</div>
+
+      <div style="font-size:13px;color:var(--brown-light);font-weight:700;margin-bottom:8px">选择活动</div>
+      <div class="food-grid" id="aGrid" style="padding:0;max-height:240px;overflow-y:auto"></div>
+
+      ${a ? `
+        <div style="margin-top:14px;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#DCE9FB,#8EC5FC);padding:12px;border-radius:14px">
+          <div style="font-size:42px">${a.emoji}</div>
+          <div style="flex:1">
+            <div style="font-weight:800;font-size:16px">${a.name}</div>
+            <div style="font-size:11px;color:var(--brown-light)">MET ${a.met} · 体重 ${p.weight}kg</div>
+          </div>
+        </div>
+
+        <div style="font-size:13px;color:var(--brown-light);font-weight:700;margin:14px 0 6px">时长</div>
+        <div class="dur-input">
+          <button id="dMinus">−</button>
+          <input type="number" id="aMin" value="${minutes}">
+          <span class="unit">min</span>
+          <button id="dPlus">+</button>
+        </div>
+        <div class="gram-row" style="margin-top:8px">
+          <div class="gram-pill" data-m="15">15</div>
+          <div class="gram-pill" data-m="30">30</div>
+          <div class="gram-pill" data-m="45">45</div>
+          <div class="gram-pill" data-m="60">60</div>
+          <div class="gram-pill" data-m="90">90</div>
+        </div>
+
+        <div class="preview-stat" style="background:linear-gradient(135deg,#DCE9FB,#A8D0F0)">
+          <div><div class="v" style="color:#3D7BD0">+${burn}</div><div class="l">额外消耗</div></div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-pill ghost" id="mCancel">取消</button>
+          <button class="btn-pill" id="mAdd" style="background:var(--blue-2)">加入今日</button>
+        </div>
+      ` : ''}
+    `);
+    $('#mClose').onclick = closeModal;
+    if(a){
+      $('#mCancel').onclick = closeModal;
+      $('#aMin').oninput = e=>{ minutes = +e.target.value || 0; rer(); };
+      $('#dMinus').onclick = ()=>{ minutes = Math.max(1, minutes-5); rer(); };
+      $('#dPlus').onclick = ()=>{ minutes = minutes+5; rer(); };
+      document.querySelectorAll('.gram-pill').forEach(el=>{
+        el.onclick = ()=>{ minutes = +el.dataset.m; rer(); };
+      });
+      $('#mAdd').onclick = ()=>{
+        const log = state.todayLog;
+        log.exercises = log.exercises || [];
+        log.exercises.push({metId:chosen, minutes:minutes});
+        setTodayLog(log);
+        state.todayLog = log;
+        state.todayCalc = daySummary(log, state.calc);
+        closeModal();
+        showToast(`+${burn} kcal 已记录 🏃`);
+        render();
+      };
+    }
+    const grid = $('#aGrid');
+    grid.innerHTML = '';
+    ACTIVITY_DB.forEach(aa=>{
+      const tile = document.createElement('div');
+      tile.className = 'food-tile';
+      if(aa.id===chosen) tile.style.borderColor = 'var(--blue-2)';
+      tile.innerHTML = `
+        <div class="food-tile-emoji">${aa.emoji}</div>
+        <div class="food-tile-name">${aa.name}</div>
+        <div class="food-tile-kcal">MET ${aa.met}</div>
+      `;
+      tile.onclick = ()=>{ chosen = aa.id; rer(); };
+      grid.appendChild(tile);
+    });
+  }
+  rer();
+}
+
+// Add weight modal
+function openAddWeight(){
+  let w = state.todayLog.weight || state.profile.weight;
+  showModal(`
+    <button class="modal-close" id="mClose">✕</button>
+    <div class="modal-title">⚖️ 记录今日体重</div>
+
+    <div class="gram-input" style="margin-top:8px">
+      <input type="number" id="wInput" value="${w}" step="0.1" min="20" max="300">
+      <span class="unit">kg</span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-pill ghost" id="mCancel">取消</button>
+      <button class="btn-pill" id="mOK">保存</button>
+    </div>
+  `);
+  $('#mClose').onclick = closeModal;
+  $('#mCancel').onclick = closeModal;
+  $('#mOK').onclick = ()=>{
+    const v = +$('#wInput').value;
+    if(!v || v<20 || v>300){ showToast('体重值不太对哦'); return; }
+    const log = state.todayLog;
+    log.weight = v;
+    setTodayLog(log);
+    state.todayLog = log;
+    closeModal();
+    showToast('已记录 ⚖️');
+    render();
+  };
+}
+
+/* ===========================================================
+   8. PLAN GENERATION
+   =========================================================== */
+function generatePlan(){
+  const p = state.profile;
+  if(!p) return;
+  const calc = state.calc;
+
+  // Confirm before overwriting
+  const log = state.todayLog;
+  const existing = ['breakfast','lunch','dinner','snack'].reduce((s,m)=>s+(log.meals[m]||[]).length,0);
+  if(existing>0 && !confirm('当前已有食物记录，生成新菜单会覆盖，确认？')) return;
+
+  // Macro targets per meal (greedy)
+  const meals = {
+    breakfast: {ratio: 0.25, items: []},
+    lunch:     {ratio: 0.35, items: []},
+    dinner:    {ratio: 0.30, items: []},
+    snack:     {ratio: 0.10, items: []}
+  };
+  const macroTotal = {p:0, f:0, c:0, kcal:0};
+
+  for(const meal in meals){
+    const m = meals[meal];
+    const targetKcal = Math.round(calc.target * m.ratio);
+    const targetP = Math.round(calc.macros.p * m.ratio);
+    const targetC = Math.round(calc.macros.c * m.ratio);
+    const targetF = Math.round(calc.macros.f * m.ratio);
+
+    let usedKcal = 0, usedP = 0, usedC = 0, usedF = 0;
+    const picks = [];
+
+    // 1 staple
+    const staples = FOOD_DB.filter(f=>f.cat==='staple').sort(()=>Math.random()-0.5);
+    for(const s of staples){
+      let grams = Math.round((targetKcal*0.5)/s.kcal*100);
+      grams = Math.max(50, Math.min(300, grams));
+      const n = foodNutr(s.id, grams);
+      if(usedKcal + n.kcal > targetKcal*1.15) continue;
+      picks.push({foodId:s.id, grams});
+      usedKcal += n.kcal; usedP += n.p; usedC += n.c; usedF += n.f;
+      break;
+    }
+    // 1-2 protein
+    const proteins = FOOD_DB.filter(f=>f.cat==='protein' && f.id!=='milk' && f.id!=='yogurt').sort(()=>Math.random()-0.5);
+    let pcount = 0;
+    for(const pr of proteins){
+      if(pcount>=2) break;
+      let grams = Math.round((targetKcal*0.3)/pr.kcal*100);
+      grams = Math.max(50, Math.min(200, grams));
+      const n = foodNutr(pr.id, grams);
+      if(usedKcal + n.kcal > targetKcal*1.15) continue;
+      picks.push({foodId:pr.id, grams});
+      usedKcal += n.kcal; usedP += n.p; usedC += n.c; usedF += n.f;
+      pcount++;
+    }
+    // 1 veggie
+    const veggies = FOOD_DB.filter(f=>f.cat==='veggie').sort(()=>Math.random()-0.5);
+    for(const v of veggies){
+      let grams = 150;
+      const n = foodNutr(v.id, grams);
+      if(usedKcal + n.kcal > targetKcal*1.2) continue;
+      picks.push({foodId:v.id, grams});
+      usedKcal += n.kcal; usedP += n.p; usedC += n.c; usedF += n.f;
+      break;
+    }
+    // top up with snack or fruit if calories low
+    if(usedKcal < targetKcal*0.85){
+      const fruits = FOOD_DB.filter(f=>f.cat==='fruit' || f.cat==='nut' || f.id==='milk' || f.id==='yogurt').sort(()=>Math.random()-0.5);
+      for(const f of fruits){
+        if(usedKcal >= targetKcal*0.95) break;
+        let grams = 100;
+        const n = foodNutr(f.id, grams);
+        if(usedKcal + n.kcal > targetKcal*1.1) continue;
+        picks.push({foodId:f.id, grams});
+        usedKcal += n.kcal; usedP += n.p; usedC += n.c; usedF += n.f;
+        break;
+      }
+    }
+    m.items = picks;
+    macroTotal.kcal += usedKcal;
+    macroTotal.p += usedP;
+    macroTotal.f += usedF;
+    macroTotal.c += usedC;
+  }
+
+  // Apply
+  const newLog = {meals:{breakfast:[],lunch:[],dinner:[],snack:[]}, exercises: log.exercises||[], weight: log.weight||null, manualIntake:0, manualBurn:0};
+  for(const m in meals){
+    newLog.meals[m] = meals[m].items;
+  }
+  setTodayLog(newLog);
+  state.todayLog = newLog;
+  state.todayCalc = daySummary(newLog, calc);
+
+  // Show result modal
+  const pct = Math.round(macroTotal.kcal/calc.target*100);
+  showModal(`
+    <button class="modal-close" id="mClose">✕</button>
+    <div class="modal-title">✨ 今日菜单已生成</div>
+    <div class="hero" style="margin:0 0 14px;background:linear-gradient(135deg,#FFE0E8,#FFD0DA)">
+      <div class="hero-label">合计热量</div>
+      <div><span class="hero-value">${Math.round(macroTotal.kcal)}</span> <span class="hero-unit">/ ${calc.target} kcal (${pct}%)</span></div>
+      <div class="hero-sub">蛋白 ${Math.round(macroTotal.p)}/${calc.macros.p}g · 脂肪 ${Math.round(macroTotal.f)}/${calc.macros.f}g · 碳水 ${Math.round(macroTotal.c)}/${calc.macros.c}g</div>
+    </div>
+    <div style="font-size:12px;color:var(--brown-soft);text-align:center;margin-bottom:10px">👇 已写入今日四餐</div>
+    <div class="modal-actions">
+      <button class="btn-pill" id="mOK" style="flex:1;justify-content:center">去看今日菜单</button>
+    </div>
+  `);
+  $('#mClose').onclick = closeModal;
+  $('#mOK').onclick = ()=>{
+    closeModal();
+    switchView('menu');
+  };
+}
+
+/* ===========================================================
+   9. NAVIGATION
+   =========================================================== */
+function switchView(v){
+  state.view = v;
+  document.querySelectorAll('.nav-item').forEach(el=>{
+    el.classList.toggle('active', el.dataset.view===v);
+  });
+  render();
+}
+
+document.querySelectorAll('.nav-item').forEach(el=>{
+  el.addEventListener('click', ()=> switchView(el.dataset.view));
+});
+
+document.getElementById('fab').onclick = ()=>{
+  const v = state.view;
+  if(v==='menu')       openAddFood(state.currentMeal || 'breakfast');
+  else if(v==='burn')  openAddExercise();
+  else if(v==='plan')  generatePlan();
+  else if(v==='trend') openAddWeight();
+  else if(v==='profile') { document.getElementById('saveProfile')?.click(); }
+  else if(v==='settings') { showToast('在下方管理数据与提醒~'); }
+  else openAddFood('breakfast');
+};
+
+/* ===========================================================
+   10. INIT
+   =========================================================== */
+render();
+</script>
+</body>
+</html>
